@@ -101,4 +101,4 @@ Currently in active development.
 
 ## Author
 
-Software Developer Portfolio Project.
+Lubabalo Fodi.
