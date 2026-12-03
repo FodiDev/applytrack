@@ -8,11 +8,21 @@ import {
   CalendarDays,
   BriefcaseBusiness,
 } from 'lucide-react';
-import StatusBadge from '../ui/StatusBadge';
 import { motion } from 'framer-motion';
+import ApplicationDetailsModal from './ApplicationDetailsModal';
+import EditApplicationModal from './EditApplicationModal';
+import DeleteApplicationModal from './DeleteApplicationModal';
+import StatusSelector from './StatusSelector';
 
-const ApplicationsTable = ({ applications }) => {
+const ApplicationsTable = ({
+  applications,
+  onUpdateApplication,
+  onDeleteApplication,
+}) => {
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [selectedApplication, setSelectedApplication] = useState(null);
+  const [editingApplication, setEditingApplication] = useState(null);
+  const [deletingApplication, setDeletingApplication] = useState(null);
 
   const formatDate = (date) => {
     return new Date(`${date}T00:00:00`).toLocaleDateString('en-ZA', {
@@ -104,7 +114,15 @@ const ApplicationsTable = ({ applications }) => {
 
                   {/* Status */}
                   <td className="px-5 py-4">
-                    <StatusBadge status={application.status} />
+                    <StatusSelector
+                      status={application.status}
+                      onChange={(newStatus) =>
+                        onUpdateApplication({
+                          ...application,
+                          status: newStatus,
+                        })
+                      }
+                    />
                   </td>
 
                   {/* Actions */}
@@ -126,7 +144,10 @@ const ApplicationsTable = ({ applications }) => {
                       <div className="absolute right-8 top-12 z-20 w-44 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                         <button
                           type="button"
-                          onClick={() => setOpenMenuId(null)}
+                          onClick={() => {
+                            setSelectedApplication(application);
+                            setOpenMenuId(null);
+                          }}
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
                         >
                           <Eye size={16} />
@@ -135,7 +156,10 @@ const ApplicationsTable = ({ applications }) => {
 
                         <button
                           type="button"
-                          onClick={() => setOpenMenuId(null)}
+                          onClick={() => {
+                            setEditingApplication(application);
+                            setOpenMenuId(null);
+                          }}
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
                         >
                           <Pencil size={16} />
@@ -144,11 +168,14 @@ const ApplicationsTable = ({ applications }) => {
 
                         <button
                           type="button"
-                          onClick={() => setOpenMenuId(null)}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
+                          onClick={() => {
+                            setDeletingApplication(application);
+                            setOpenMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                         >
                           <Trash2 size={16} />
-                          Delete
+                          Delete application
                         </button>
                       </div>
                     )}
@@ -187,6 +214,20 @@ const ApplicationsTable = ({ applications }) => {
           applications
         </p>
       </div>
+      <ApplicationDetailsModal
+        application={selectedApplication}
+        onClose={() => setSelectedApplication(null)}
+      />
+      <EditApplicationModal
+        application={editingApplication}
+        onClose={() => setEditingApplication(null)}
+        onUpdate={onUpdateApplication}
+      />
+      <DeleteApplicationModal
+        application={deletingApplication}
+        onClose={() => setDeletingApplication(null)}
+        onConfirm={onDeleteApplication}
+      />
     </div>
   );
 };

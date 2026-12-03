@@ -28,6 +28,21 @@ const Applications = () => {
 
     return matchesSearch && matchesStatus;
   });
+  const handleUpdateApplication = (updatedApplication) => {
+    setApplications((previous) =>
+      previous.map((application) =>
+        application.id === updatedApplication.id
+          ? updatedApplication
+          : application,
+      ),
+    );
+  };
+
+  const handleDeleteApplication = (applicationId) => {
+    setApplications((previous) =>
+      previous.filter((application) => application.id !== applicationId),
+    );
+  };
   return (
     <DashboardLayout>
       <motion.div
@@ -121,7 +136,11 @@ const Applications = () => {
             </span>
           </div>
 
-          <ApplicationsTable applications={filteredApplications} />
+          <ApplicationsTable
+            applications={filteredApplications}
+            onUpdateApplication={handleUpdateApplication}
+            onDeleteApplication={handleDeleteApplication}
+          />
         </section>
       </motion.div>
       <AddApplicationModal
