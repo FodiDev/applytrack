@@ -2,12 +2,14 @@ import mongoose from 'mongoose';
 
 const interviewSchema = new mongoose.Schema(
   {
+    // The user who owns this interview
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
     },
 
+    // The job application associated with this interview
     application: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Application',
@@ -34,6 +36,10 @@ const interviewSchema = new mongoose.Schema(
     time: {
       type: String,
       required: [true, 'Interview time is required'],
+      match: [
+        /^([01]\d|2[0-3]):[0-5]\d$/,
+        'Please provide a valid time in HH:MM format',
+      ],
     },
 
     type: {
@@ -71,8 +77,11 @@ const interviewSchema = new mongoose.Schema(
   },
 );
 
-// Improve retrieval of interviews by user and date
+// Improve queries for a user's interviews
 interviewSchema.index({ user: 1, date: 1 });
+
+// Support queries by user and application
+interviewSchema.index({ user: 1, application: 1 });
 
 const Interview = mongoose.model('Interview', interviewSchema);
 
